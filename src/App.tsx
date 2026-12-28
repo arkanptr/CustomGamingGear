@@ -29,7 +29,7 @@ type CartItem = Product & {
 const products: Product[] = [
   { id: 1, name: 'Mechanical Keyboard', category: 'Keyboard', art: 'keyboard', image: keyboardImage, badge: 'Customizable', price: 'Demo Rp 1.500.000' },
   { id: 2, name: 'Gaming Mouse', category: 'Mouse', art: 'mouse', image: mouseImage, badge: 'Customizable', price: 'Demo Rp 950.000' },
-  { id: 3, name: 'Mousepad', category: 'Deskmat', art: 'pad', badge: 'Customizable', price: 'Demo Rp 450.000' },
+  { id: 3, name: 'Mousepad', category: 'Deskmat', art: 'pad', image: deskSetupImage, badge: 'Customizable', price: 'Demo Rp 450.000' },
   { id: 4, name: 'Gaming Headset', category: 'Headset', art: 'headset', image: headsetImage, badge: 'Customizable', price: 'Demo Rp 1.200.000' },
 ]
 
