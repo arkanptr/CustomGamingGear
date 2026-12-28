@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import './App.css'
+import heroBanner from '../Gear That Defines You.png'
+import headsetImage from '../Purple RGB Gaming Headset Setup.png'
+import deskSetupImage from '../Purple Cyber Gaming Desk Setup.png'
+import keyboardImage from '../Purple RGB Mechanical Keyboard Setup.png'
+import mouseImage from '../Neon Purple Gaming Mouse on CGG Mat.png'
 
 type Product = {
   id: number
   name: string
   category: string
   art: 'keyboard' | 'mouse' | 'headset' | 'pad'
+  image?: string
   badge?: string
   price: string
 }
@@ -21,10 +27,10 @@ type CartItem = Product & {
 }
 
 const products: Product[] = [
-  { id: 1, name: 'Mechanical Keyboard', category: 'Keyboard', art: 'keyboard', badge: 'Customizable', price: 'Demo Rp 1.500.000' },
-  { id: 2, name: 'Gaming Mouse', category: 'Mouse', art: 'mouse', badge: 'Customizable', price: 'Demo Rp 950.000' },
+  { id: 1, name: 'Mechanical Keyboard', category: 'Keyboard', art: 'keyboard', image: keyboardImage, badge: 'Customizable', price: 'Demo Rp 1.500.000' },
+  { id: 2, name: 'Gaming Mouse', category: 'Mouse', art: 'mouse', image: mouseImage, badge: 'Customizable', price: 'Demo Rp 950.000' },
   { id: 3, name: 'Mousepad', category: 'Deskmat', art: 'pad', badge: 'Customizable', price: 'Demo Rp 450.000' },
-  { id: 4, name: 'Gaming Headset', category: 'Headset', art: 'headset', badge: 'Customizable', price: 'Demo Rp 1.200.000' },
+  { id: 4, name: 'Gaming Headset', category: 'Headset', art: 'headset', image: headsetImage, badge: 'Customizable', price: 'Demo Rp 1.200.000' },
 ]
 
 function Icon({ name, size = 20 }: { name: 'search' | 'user' | 'cart' | 'menu' | 'close' | 'arrow' | 'truck' | 'shield' | 'support' | 'quality' | 'location' | 'phone' | 'whatsapp'; size?: number }) {
@@ -46,18 +52,21 @@ function Icon({ name, size = 20 }: { name: 'search' | 'user' | 'cart' | 'menu' |
   return <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 
-function ProductArt({ type, small = false }: { type: Product['art']; small?: boolean }) {
+function ProductArt({ product, small = false }: { product: Product; small?: boolean }) {
   return (
-    <div className={`product-art ${small ? 'small' : ''}`} aria-hidden="true">
-      {type === 'keyboard' && (
+    <div className={`product-art ${small ? 'small' : ''} ${product.image ? 'has-image' : ''}`} aria-hidden="true">
+      {product.image ? (
+        <img className="product-photo" src={product.image} alt="" />
+      ) : product.art === 'keyboard' ? (
         <div className="keyboard-art">
           <div className="keyboard-keys">{Array.from({ length: 42 }).map((_, i) => <i key={i} />)}</div>
           <span className="mouse-cable" />
         </div>
+      ) : product.art === 'mouse' ? (
+        <div className="mouse-art"><span /><i /></div>
+      ) : (
+        <div className="pad-art"><span /><i /></div>
       )}
-      {type === 'mouse' && <div className="mouse-art"><span /><i /></div>}
-      {type === 'pad' && <div className="pad-art"><span /><i /></div>}
-      {type === 'headset' && <div className="headset-art"><span className="head-band" /><i /><b /></div>}
     </div>
   )
 }
@@ -202,12 +211,9 @@ function App() {
             <p>Gaming gear built around your style, needs, and budget.</p>
             <a className="primary-button" href="#customize">Start Customizing <Icon name="arrow" size={16} /></a>
           </div>
-          <div className="hero-visual" aria-label="Stylized purple gaming keyboard and mouse setup">
+          <div className="hero-visual">
+            <img className="hero-banner" src={heroBanner} alt="" />
             <div className="hero-glow" />
-            <div className="hero-monitor"><div className="monitor-logo">CGG</div><span /></div>
-            <div className="hero-headphone"><div /><span /></div>
-            <div className="hero-keyboard"><div className="hero-key-grid">{Array.from({ length: 72 }).map((_, i) => <i key={i} />)}</div></div>
-            <div className="hero-mouse"><span /></div>
           </div>
         </section>
 
@@ -238,7 +244,7 @@ function App() {
           <div className="customizer-preview">
             <p className="eyebrow">DEMO CUSTOMIZER</p>
             <div className={`preview-stage ${finish.toLowerCase()}`}>
-              <ProductArt type={selectedProduct.art} />
+              <ProductArt product={selectedProduct} />
             </div>
           </div>
           <div className="customizer-controls">
@@ -294,7 +300,7 @@ function App() {
               <article className="product-card" key={product.id}>
                 {product.badge && <span className="product-badge">{product.badge}</span>}
                 <button className="product-visual" type="button" aria-label={`Customize ${product.name}`} onClick={() => { setSelectedProduct(product); document.getElementById('customizer')?.scrollIntoView({ behavior: 'smooth' }) }}>
-                  <ProductArt type={product.art} small />
+                  <ProductArt product={product} small />
                 </button>
                 <div className="product-info">
                   <div>
@@ -338,7 +344,9 @@ function App() {
               <p>One setup. Your signature.</p>
               <a className="primary-button" href="#customize">Find Your Style <Icon name="arrow" size={16} /></a>
             </div>
-            <div className="gift-art" aria-hidden="true"><div className="gift-box"><span /><i /><b /></div></div>
+            <div className="showcase-art">
+              <img src={deskSetupImage} alt="CGG gaming desk with purple keyboard, mouse and desk mat" />
+            </div>
           </div>
         </section>
 
@@ -425,7 +433,7 @@ function App() {
               <div className="cart-items">
                 {cart.map((item) => (
                   <article className="cart-item" key={item.cartKey}>
-                    <ProductArt type={item.art} small />
+                    <ProductArt product={item} small />
                     <div>
                       <h3>{item.name}</h3>
                       <p>{item.category} · Qty {item.quantity}</p>
