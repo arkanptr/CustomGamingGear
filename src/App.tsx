@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import './App.css'
 import heroBanner from '../Gear That Defines You.png'
 import headsetImage from '../Purple RGB Gaming Headset Setup.png'
@@ -27,10 +27,10 @@ type CartItem = Product & {
 }
 
 const products: Product[] = [
-  { id: 1, name: 'Mechanical Keyboard', category: 'Keyboard', art: 'keyboard', image: keyboardImage, badge: 'Customizable', price: 'Demo Rp 1.500.000' },
-  { id: 2, name: 'Gaming Mouse', category: 'Mouse', art: 'mouse', image: mouseImage, badge: 'Customizable', price: 'Demo Rp 950.000' },
-  { id: 3, name: 'Mousepad', category: 'Deskmat', art: 'pad', image: deskSetupImage, badge: 'Customizable', price: 'Demo Rp 450.000' },
-  { id: 4, name: 'Gaming Headset', category: 'Headset', art: 'headset', image: headsetImage, badge: 'Customizable', price: 'Demo Rp 1.200.000' },
+  { id: 1, name: 'Mechanical Keyboard', category: 'Keyboard', art: 'keyboard', image: keyboardImage, badge: 'Customizable', price: 'Est. Rp 1.500.000' },
+  { id: 2, name: 'Gaming Mouse', category: 'Mouse', art: 'mouse', image: mouseImage, badge: 'Customizable', price: 'Est. Rp 950.000' },
+  { id: 3, name: 'Mousepad', category: 'Deskmat', art: 'pad', image: deskSetupImage, badge: 'Customizable', price: 'Est. Rp 450.000' },
+  { id: 4, name: 'Gaming Headset', category: 'Headset', art: 'headset', image: headsetImage, badge: 'Customizable', price: 'Est. Rp 1.200.000' },
 ]
 
 function Icon({ name, size = 20 }: { name: 'search' | 'user' | 'cart' | 'menu' | 'close' | 'arrow' | 'truck' | 'shield' | 'support' | 'quality' | 'location' | 'phone' | 'whatsapp'; size?: number }) {
@@ -149,7 +149,7 @@ function App() {
       if (existing) return items.map((item) => item.cartKey === cartKey ? { ...item, quantity: item.quantity + 1 } : item)
       return [...items, { ...product, quantity: 1, cartKey }]
     })
-    setToast(`${product.name} added to demo cart`)
+    setToast(`${product.name} added to your cart`)
   }
 
   const addConfiguredBuild = () => {
@@ -160,11 +160,34 @@ function App() {
       if (existing) return items.map((item) => item.cartKey === cartKey ? { ...item, quantity: item.quantity + 1 } : item)
       return [...items, { ...selectedProduct, quantity: 1, cartKey, configuration }]
     })
-    setToast(`${selectedProduct.name} demo build added to cart`)
+    setToast(`${selectedProduct.name} configuration added to your cart`)
   }
 
   const removeFromCart = (cartKey: string) => setCart((items) => items.filter((item) => item.cartKey !== cartKey))
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0)
+  const orderRequestMessage = encodeURIComponent([
+    'Hi CGG, I would like to submit an order request:',
+    ...cart.map((item) => `- ${item.name} x${item.quantity}${item.configuration ? ` (${item.configuration.finish}, ${item.configuration.layout}, ${item.configuration.budget})` : ''}`),
+    '',
+    'Please confirm availability and current pricing.',
+  ].join('\n'))
+  const orderRequestUrl = `https://wa.me/6281223161100?text=${orderRequestMessage}`
+  const searchProducts = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const query = new FormData(event.currentTarget).get('query')?.toString().trim() ?? ''
+    if (!query) {
+      setToast('Enter a product name or category to search.')
+      return
+    }
+    const match = products.find((product) => `${product.name} ${product.category}`.toLowerCase().includes(query.toLowerCase()))
+    if (!match) {
+      setToast('No matching gear found.')
+      return
+    }
+    setSearchOpen(false)
+    window.requestAnimationFrame(() => document.getElementById(`product-${match.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+    setToast(`${match.name} is in the collection.`)
+  }
 
   const closeMenu = () => setMenuOpen(false)
   const closeSearch = () => {
@@ -192,7 +215,7 @@ function App() {
         </nav>
         <div className="nav-actions">
           <button ref={searchTriggerRef} className="icon-button search-trigger" type="button" aria-label="Search" onClick={() => setSearchOpen(true)}><Icon name="search" /></button>
-          <button className="icon-button account-button" type="button" aria-label="Account" onClick={() => setToast('Demo account area')}><Icon name="user" /></button>
+          <a className="icon-button account-button" href="https://wa.me/6281223161100" target="_blank" rel="noopener noreferrer" aria-label="Account assistance via WhatsApp"><Icon name="user" /></a>
           <button ref={cartTriggerRef} className="icon-button cart-button" type="button" aria-label={`Cart with ${cartCount} items`} onClick={() => setCartOpen(true)}>
             <Icon name="cart" /><span>{cartCount}</span>
           </button>
@@ -222,16 +245,16 @@ function App() {
             <div>
               <p className="eyebrow">BUILD YOUR OWN</p>
               <h2>Customize Your Gear</h2>
-              <p>Choose a look and explore compatible options.</p>
+              <p>Choose a product, then select a finish, layout, and budget.</p>
             </div>
             <a className="text-link" href="#customizer">View steps <Icon name="arrow" size={15} /></a>
           </div>
           <div className="custom-steps">
             {[
               ['1', 'Choose Product'],
-              ['2', 'Choose a Design'],
-              ['3', 'Pick Components'],
-              ['4', 'Fit the Budget'],
+              ['2', 'Choose a Finish'],
+              ['3', 'Pick a Layout'],
+              ['4', 'Set a Budget'],
             ].map(([number, label], index) => (
               <button className={index === 0 ? 'active' : ''} type="button" key={number} onClick={() => document.getElementById('customizer')?.scrollIntoView({ behavior: 'smooth' })}>
                 <span>{number}</span>{label}
@@ -242,7 +265,7 @@ function App() {
 
         <section className="customizer" id="customizer">
           <div className="customizer-preview">
-            <p className="eyebrow">DEMO CUSTOMIZER</p>
+            <p className="eyebrow">PRODUCT PREVIEW</p>
             <div className={`preview-stage ${finish.toLowerCase()}`}>
               <ProductArt product={selectedProduct} />
             </div>
@@ -280,9 +303,9 @@ function App() {
               </div>
             </fieldset>
             <button className="primary-button full" type="button" onClick={addConfiguredBuild}>
-              Add Demo Build to Cart <Icon name="cart" size={17} />
+              Add Configuration to Cart <Icon name="cart" size={17} />
             </button>
-            <p className="demo-note">Demonstration configuration only — no real order or payment.</p>
+            <p className="fine-print">Selections are preferences; availability and final pricing are confirmed with CGG.</p>
           </div>
         </section>
 
@@ -297,7 +320,7 @@ function App() {
           </div>
           <div className="product-grid">
             {products.map((product) => (
-              <article className="product-card" key={product.id}>
+              <article className="product-card" id={`product-${product.id}`} key={product.id}>
                 {product.badge && <span className="product-badge">{product.badge}</span>}
                 <button className="product-visual" type="button" aria-label={`Customize ${product.name}`} onClick={() => { setSelectedProduct(product); document.getElementById('customizer')?.scrollIntoView({ behavior: 'smooth' }) }}>
                   <ProductArt product={product} small />
@@ -309,10 +332,11 @@ function App() {
                   </div>
                   <button type="button" className="add-button" aria-label={`Add ${product.name} to cart`} onClick={() => addToCart(product)}>+</button>
                 </div>
-                <p className="demo-price">{product.price}</p>
+                <p className="product-price">{product.price}</p>
               </article>
             ))}
           </div>
+          <p className="price-disclaimer">Prices shown are illustrative estimates. Contact CGG to confirm current pricing.</p>
         </section>
 
         <section className="feature-band" id="about">
@@ -327,11 +351,11 @@ function App() {
             </article>
             <article>
               <span className="feature-number">02</span>
-              <div><h3>Flexible Options</h3><p>Explore components and packages suited to your preferences and budget.</p></div>
+              <div><h3>Flexible Choices</h3><p>Explore products, finishes, layouts, and budgets for your setup.</p></div>
             </article>
             <article>
               <span className="feature-number">03</span>
-              <div><h3>Clear Guidance</h3><p>Simple compatibility information helps make each choice easier.</p></div>
+              <div><h3>Clear Guidance</h3><p>Simple choices help you plan a setup around your preferences.</p></div>
             </article>
           </div>
         </section>
@@ -352,10 +376,10 @@ function App() {
 
         <section className="benefits" id="support">
           {[
-            ['truck', 'Fast Delivery', 'Explore shipping options'],
-            ['shield', 'Secure Payment', 'Payment guidance'],
-            ['support', 'Dedicated Support', 'Help before you choose'],
-            ['quality', 'Quality Focus', 'Build to your preference'],
+            ['truck', 'Shipping Options', 'Ask about delivery to your area'],
+            ['shield', 'Payment Details', 'Confirm available payment methods'],
+            ['support', 'Gear Guidance', 'Get help choosing your setup'],
+            ['quality', 'Custom Choices', 'Explore options for your setup'],
           ].map(([icon, title, text]) => (
             <article key={title}>
               <Icon name={icon as 'truck' | 'shield' | 'support' | 'quality'} size={28} />
@@ -406,7 +430,7 @@ function App() {
           <span className="brand-name">CGG</span>
         </a>
         <p>Gear That Defines You.</p>
-        <p className="footer-copy">© 2026 CGG. Concept website — demonstration content.</p>
+        <p className="footer-copy">© 2026 CGG · Custom Gaming Gear.</p>
       </footer>
 
       {searchOpen && (
@@ -414,9 +438,9 @@ function App() {
           <button className="overlay-backdrop" type="button" aria-label="Close search" onClick={closeSearch} />
           <div className="search-panel">
             <button className="icon-button" type="button" aria-label="Close search" onClick={closeSearch}><Icon name="close" /></button>
-            <form onSubmit={(event) => { event.preventDefault(); setToast('Demo search is ready') }}>
+            <form onSubmit={searchProducts}>
               <label htmlFor="site-search">Search CGG</label>
-              <div><Icon name="search" /><input id="site-search" type="search" placeholder="Search gear..." autoFocus /></div>
+              <div><Icon name="search" /><input id="site-search" name="query" type="search" placeholder="Search by product or category..." autoFocus /></div>
             </form>
           </div>
         </div>
@@ -426,26 +450,30 @@ function App() {
         <div className="overlay" role="dialog" aria-modal="true" aria-label="Shopping cart">
           <button className="overlay-backdrop" type="button" aria-label="Close cart" onClick={closeCart} />
           <aside className="cart-panel">
-            <div className="cart-header"><div><p className="eyebrow">DEMO CART</p><h2>Your Gear</h2></div><button className="icon-button" type="button" aria-label="Close cart" onClick={closeCart}><Icon name="close" /></button></div>
+            <div className="cart-header"><div><p className="eyebrow">SHOPPING CART</p><h2>Your Cart</h2></div><button className="icon-button" type="button" aria-label="Close cart" onClick={closeCart}><Icon name="close" /></button></div>
             {cart.length === 0 ? (
-              <div className="empty-cart"><Icon name="cart" size={36} /><h3>Your cart is empty</h3><p>Explore the collection and add a demo item.</p><button className="primary-button" type="button" onClick={() => { closeCart(); document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' }) }}>View Collection</button></div>
+              <div className="empty-cart"><Icon name="cart" size={36} /><h3>Your cart is empty</h3><p>Browse the collection and add an item to your cart.</p><button className="primary-button" type="button" onClick={() => { closeCart(); document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' }) }}>View Collection</button></div>
             ) : (
-              <div className="cart-items">
-                {cart.map((item) => (
-                  <article className="cart-item" key={item.cartKey}>
-                    <ProductArt product={item} small />
-                    <div>
-                      <h3>{item.name}</h3>
-                      <p>{item.category} · Qty {item.quantity}</p>
-                      {item.configuration && <p>{item.configuration.finish} · {item.configuration.layout} · {item.configuration.budget}</p>}
-                      <p className="demo-price">{item.price}</p>
-                    </div>
-                    <button type="button" aria-label={`Remove ${item.name}`} onClick={() => removeFromCart(item.cartKey)}>Remove</button>
-                  </article>
-                ))}
-                <button className="primary-button full" type="button" onClick={() => setToast('Demo checkout only')}>Checkout Demo</button>
-                <p className="demo-note">No payment will be processed.</p>
-              </div>
+              <>
+                <div className="cart-items">
+                  {cart.map((item) => (
+                    <article className="cart-item" key={item.cartKey}>
+                      <div className="cart-item-thumbnail"><ProductArt product={item} small /></div>
+                      <div className="cart-item-details">
+                        <h3>{item.name}</h3>
+                        <p>{item.category} · Qty {item.quantity}</p>
+                        {item.configuration && <p>{item.configuration.finish} · {item.configuration.layout} · {item.configuration.budget}</p>}
+                        <p className="product-price">{item.price}</p>
+                      </div>
+                      <button type="button" aria-label={`Remove ${item.name}`} onClick={() => removeFromCart(item.cartKey)}>Remove</button>
+                    </article>
+                  ))}
+                </div>
+                <div className="cart-footer">
+                  <a className="primary-button full" href={orderRequestUrl} target="_blank" rel="noopener noreferrer">Submit Order Request</a>
+                  <p className="fine-print">Confirm availability and current pricing with CGG on WhatsApp.</p>
+                </div>
+              </>
             )}
           </aside>
         </div>
